@@ -213,6 +213,8 @@ void LIVMapper::InitializeSubscribersAndPublishers(
 
   pubLaser_cloud_full_res_ =
       nh.advertise<sensor_msgs::PointCloud2>("/cloud_registered", 100);
+  pub_laser_cloud_rgb_ =
+      nh.advertise<sensor_msgs::PointCloud2>("/cloud_registered_rgb", 100);
   pub_normal_ = nh.advertise<visualization_msgs::MarkerArray>(
       "visualization_marker", 100);
   pub_sub_visual_map_ = nh.advertise<sensor_msgs::PointCloud2>(
@@ -1164,15 +1166,17 @@ void LIVMapper::PublishFrameWorld(
 
   /*** Publish Frame ***/
   sensor_msgs::PointCloud2 cloud_msg;
-  if (img_en_) {
-    // cout << "RGB pointcloud size: " << cloud_world_rgb->size() << endl;
-    pcl::toROSMsg(*cloud_world_rgb, cloud_msg);
-  } else {
-    pcl::toROSMsg(*pcl_w_wait_pub_, cloud_msg);
-  }
+  pcl::toROSMsg(*pcl_w_wait_pub_, cloud_msg);
   cloud_msg.header.stamp = ros::Time::now();  //.fromSec(last_timestamp_lidar);
   cloud_msg.header.frame_id = "camera_init";
   pub_laser_cloud_full_res.publish(cloud_msg);
+
+  if (img_en_ && !cloud_world_rgb->empty()) {
+    sensor_msgs::PointCloud2 rgb_msg;
+    pcl::toROSMsg(*cloud_world_rgb, rgb_msg);
+    rgb_msg.header = cloud_msg.header;
+    pub_laser_cloud_rgb_.publish(rgb_msg);
+  }
 
   /**************** save map ****************/
   /* 1. make sure you have enough memories

@@ -180,6 +180,7 @@ class LIVMapper {
   ros::Subscriber sub_imu_;
   ros::Subscriber sub_img_;
   ros::Publisher pubLaser_cloud_full_res_;
+  ros::Publisher pub_laser_cloud_rgb_;
   ros::Publisher pub_normal_;
   ros::Publisher pub_sub_visual_map_;
   ros::Publisher pub_laser_cloud_effect_;
